@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Cutting-edge research on dietary patterns of senior high school students and their influence on daily routine, energy, and cognitive functioning.">
+    <title>Fueling Focus | SHS Dietary Research — Nexus of Nutrition & Performance</title>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Font Awesome 6 (sharp icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts: Inter + Outfit for modern touch -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            background: #fefaf0;
+            color: #1e2a1f;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        /* custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #eae8dc;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ffb347;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #e5952b;
+        }
+
+        .container {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 0 28px;
+        }
+
+        /* modern gradient + blur navbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1100;
+            background: rgba(255, 252, 240, 0.85);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(226, 224, 207, 0.5);
+            padding: 16px 0;
+            transition: all 0.25s ease;
+        }
+        .navbar.scrolled {
+            padding: 10px 0;
+            background: rgba(255, 252, 240, 0.96);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.03);
+        }
+        .nav-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        .logo {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 1.6rem;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #1f4a2c, #ff9f1c);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-decoration: none;
+        }
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        .nav-links a {
+            text-decoration: none;
+            font-weight: 500;
+            color: #2c5e2e;
+            transition: 0.2s;
+            font-size: 1rem;
+            position: relative;
+        }
+        .nav-links a:after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background: #ffb347;
+            border-radius: 4px;
+            transition: 0.25s;
+        }
+        .nav-links a:hover:after {
+            width: 100%;
+        }
+        .nav-links a:hover {
+            color: #ff9f1c;
+        }
+        .menu-toggle {
+            display: none;
+            font-size: 1.8rem;
+            background: none;
+            border: none;
+            color: #2c5e2e;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+            .nav-links {
+                position: fixed;
+                top: 70px;
+                left: 0;
+                right: 0;
+                background: rgba(255, 252, 240, 0.98);
+                backdrop-filter: blur(20px);
+                flex-direction: column;
+                gap: 1.5rem;
+                padding: 2rem;
+                border-radius: 0 0 28px 28px;
+                box-shadow: 0 20px 30px -10px rgba(0,0,0,0.1);
+                transform: translateY(-120%);
+                opacity: 0;
+                transition: 0.3s cubic-bezier(0.2,0.9,0.4,1.1);
+                z-index: 1000;
+            }
+            .nav-links.active {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            .nav-links a {
+                font-size: 1.2rem;
+            }
+        }
+
+        /* Hero modern */
+        .hero {
+            position: relative;
+            background: radial-gradient(circle at 10% 20%, #1f4a2c, #0f2e14);
+            color: white;
+            padding: 100px 0 90px;
+            overflow: hidden;
+            isolation: isolate;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: radial-gradient(circle, rgba(255,180,71,0.2) 0%, rgba(0,0,0,0) 70%);
+            animation: slowRotate 20s infinite linear;
+            pointer-events: none;
+        }
+        @keyframes slowRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .hero .container {
+            position: relative;
+            z-index: 2;
+        }
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(to right, #fff, #ffdd99);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .hero .tagline {
+            font-size: 1.6rem;
+            font-weight: 500;
+            opacity: 0.92;
+            max-width: 700px;
+            margin: 20px 0 16px;
+        }
+        .hero .btn-glow {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #ffb347;
+            color: #1e3a1e;
+            padding: 14px 36px;
+            border-radius: 60px;
+            font-weight: 700;
+            text-decoration: none;
+            margin-top: 24px;
+            transition: all 0.3s;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,200,0.3);
+        }
+        .hero .btn-glow:hover {
+            background: #ffa01e;
+            transform: translateY(-3px);
+            box-shadow: 0 18px 30px rgba(0,0,0,0.25);
+        }
+        .stats-badge {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+            margin-top: 40px;
+            justify-content: center;
+        }
+        .stat-item {
+            background: rgba(255,255,240,0.12);
+            backdrop-filter: blur(6px);
+            border-radius: 80px;
+            padding: 8px 20px;
+            font-weight: 500;
+        }
+
+        /* section reveal animations */
+        section {
+            padding: 70px 0;
+            border-bottom: 1px solid #e9e5d4;
+            opacity: 0;
+            transform: translateY(36px);
+            transition: opacity 0.8s cubic-bezier(0.2, 0.9, 0.4, 1.1), transform 0.7s ease;
+        }
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 40px;
+            color: #1f4a2c;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 6px solid #ffb347;
+            padding-left: 24px;
+        }
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 32px;
+            margin: 32px 0;
+        }
+        .card {
+            background: rgba(255, 255, 245, 0.9);
+            backdrop-filter: blur(2px);
+            border-radius: 32px;
+            padding: 28px;
+            box-shadow: 0 12px 28px -8px rgba(0,0,0,0.08);
+            transition: all 0.35s ease;
+            border: 1px solid rgba(255,200,100,0.3);
+        }
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 28px 36px -12px rgba(0,0,0,0.15);
+            border-color: #ffcd94;
+            background: white;
+        }
+        .card h3 i {
+            color: #ffb347;
+            margin-right: 12px;
+        }
+        .chart-card {
+            background: white;
+            border-radius: 38px;
+            padding: 28px;
+            margin-bottom: 48px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.08);
+            transition: transform 0.25s;
+            border: 1px solid #f0e9d8;
+        }
+        .chart-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, #2c5e2e, #6b8c42);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            border-left: 4px solid #ffb347;
+            padding-left: 20px;
+        }
+        .flex-chart {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            align-items: center;
+        }
+        .chart-box {
+            flex: 1;
+            min-width: 260px;
+            max-width: 380px;
+            margin: 0 auto;
+        }
+        .quote-block {
+            flex: 1;
+            background: #fdfaf0;
+            border-radius: 32px;
+            padding: 28px;
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.02), 0 6px 12px -6px rgba(0,0,0,0.05);
+        }
+        .quote {
+            font-style: italic;
+            padding: 14px 18px;
+            margin: 12px 0;
+            background: #fffef7;
+            border-radius: 24px;
+            border-left: 4px solid #ffb347;
+            transition: 0.2s;
+        }
+        .btn-toggle {
+            background: #eef2e5;
+            border: none;
+            padding: 8px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 16px;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            color: #2c5e2e;
+        }
+        .btn-toggle:hover {
+            background: #ffd9a5;
+            transform: scale(0.97);
+        }
+        .hidden-content {
+            display: none;
+            margin-top: 20px;
+            padding-top: 12px;
+        }
+        .theory-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin: 20px 0;
+        }
+        .theory-item {
+            background: #f6f8ef;
+            padding: 20px;
+            border-radius: 24px;
+            font-weight: 500;
+            text-align: center;
+            transition: all 0.2s;
+            border-bottom: 2px solid #ffb347;
+        }
+        .back-to-top {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            background: #ffb347;
+            color: #1e3a1e;
+            width: 52px;
+            height: 52px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            opacity: 0;
+            transition: 0.3s;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+            z-index: 99;
+        }
+        .back-to-top.visible {
+            opacity: 1;
+        }
+        .footer {
+            background: #0f2814;
+            color: #cddcb9;
+            text-align: center;
+            padding: 48px 0;
+            border-radius: 40px 40px 0 0;
+            margin-top: 40px;
+        }
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.7rem; }
+            .hero .tagline { font-size: 1.2rem; }
+            h2 { font-size: 1.9rem; }
+            .theory-grid { grid-template-columns: 1fr; }
+            .chart-title { font-size: 1.5rem; }
+        }
+        /* progress bar */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ffb347, #ffdd99);
+            width: 0%;
+            z-index: 2000;
+            transition: width 0.1s;
+        }
+        .glow-text {
+            font-weight: 600;
+            background: linear-gradient(135deg, #ffb347, #ffdd88);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .btn-icon {
+            margin-left: 6px;
+        }
+    </style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<nav class="navbar" id="navbar">
+    <div class="container nav-container">
+        <a href="#" class="logo"><i class="fas fa-apple-alt"></i> Fueling Focus</a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Menu"><i class="fas fa-bars"></i></button>
+        <div class="nav-links" id="navLinks">
+            <a href="#home">Home</a>
+            <a href="#research">Research</a>
+            <a href="#findings">Findings</a>
+            <a href="#recommendations">Recommendations</a>
+            <a href="#about">About</a>
+        </div>
+    </div>
+</nav>
+
+<section id="home" class="hero">
+    <div class="container">
+        <h1>Fueling Focus</h1>
+        <p class="tagline">Dietary Patterns & Their Influence on the Daily Routine of Senior High School Students</p>
+        <p style="font-size:1.2rem; max-width:680px;">A qualitative study revealing how meal choices sculpt energy, concentration, and academic performance.</p>
+        <a href="#findings" class="btn-glow">Explore Insights <i class="fas fa-arrow-right btn-icon"></i></a>
+        <div class="stats-badge">
+            <span class="stat-item"><i class="fas fa-utensils"></i> 10 in-depth interviews</span>
+            <span class="stat-item"><i class="fas fa-chart-line"></i> 4 key thematic domains</span>
+            <span class="stat-item"><i class="fas fa-brain"></i> Phenomenological approach</span>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <!-- Research Section -->
+    <section id="research">
+        <h2><i class="fas fa-seedling"></i> The Research</h2>
+        <div class="card-grid">
+            <div class="card">
+                <h3><i class="fas fa-exclamation-triangle"></i> The Problem</h3>
+                <p>Senior high school students face hectic schedules, often skipping meals or relying on fast food. Despite knowing the importance of nutrition, convenience overrides health, leading to low energy, poor focus, and disrupted routines. This study investigates the gap between knowledge and actual eating behaviors.</p>
+            </div>
+            <div class="card">
+                <h3><i class="fas fa-balance-scale"></i> Guiding Law</h3>
+                <p><strong>Republic Act No. 8976 (Food Fortification Act of 2000)</strong> mandates improved nutritional quality of food. It emphasizes that proper nutrition is essential for energy, focus, and overall well-being, aligning with the study's goal to promote healthy eating among students.</p>
+            </div>
+            <div class="card">
+                <h3><i class="fas fa-brain"></i> Theoretical Framework</h3>
+                <p>Combining <strong>Self-Determination Theory in Eating Behavior</strong> and <strong>Theory of Food</strong>, the study introduces the <strong>Dietary Motivation and Development Theory</strong> — a 2x2 model explaining how motivation and past habits shape current dietary patterns.</p>
+                <button class="btn-toggle" data-target="theory-detail"><i class="fas fa-shapes"></i> Show Theory Grid</button>
+                <div id="theory-detail" class="hidden-content">
+                    <div class="theory-grid">
+                        <div class="theory-item"><strong>🌟 Autonomous + Healthy</strong><br>Self-driven, balanced eating, sustainable health.</div>
+                        <div class="theory-item"><strong>⚡ Autonomous + Unhealthy</strong><br>May shift toward healthier habits over time.</div>
+                        <div class="theory-item"><strong>🎯 Controlled + Healthy</strong><br>Eats well but for external reasons (e.g., weight loss).</div>
+                        <div class="theory-item"><strong>⚠️ Controlled + Unhealthy</strong><br>Irregular, poor nutrition, often influenced by peers/society.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Findings -->
+    <section id="findings">
+        <h2><i class="fas fa-chart-pie"></i> Key Findings</h2>
+        <!-- Chart 1 -->
+        <div class="chart-card">
+            <div class="chart-title">1. Common Dietary Patterns</div>
+            <div class="flex-chart">
+                <div class="chart-box"><canvas id="dietChart" width="400" height="400" style="max-width:100%; height:auto;"></canvas></div>
+                <div class="quote-block"><p><strong>50%</strong> of students skip meals regularly (mainly breakfast). <strong>30%</strong> deliberately restrict intake for weight management. Only <strong>20%</strong> maintain consistent, balanced eating.</p>
+                <div class="quote">“I often skip one-two meals a day. Usually breakfast and lunch. I skip both to prevent myself from losing weight.”</div>
+                <div class="quote">“I skip breakfast because I don’t have the time to eat in the morning.”</div>
+                <button class="btn-toggle" data-target="more-diet"><i class="fas fa-comment-dots"></i> + More quotes</button>
+                <div id="more-diet" class="hidden-content"><div class="quote">“I sometimes skip meals, usually dinner, because I’m either too busy, too tired, or not that hungry at night.”</div><div class="quote">“These days, I’ve been trying to limit my sugar and carbs intake. I’ve also been trying to consume more whole foods, for the sake of my own health.”</div></div>
+                </div>
+            </div>
+        </div>
+        <!-- Chart 2 -->
+        <div class="chart-card">
+            <div class="chart-title">2. Impact on Daily Routine</div>
+            <div class="flex-chart">
+                <div class="chart-box"><canvas id="impactChart" width="400" height="400"></canvas></div>
+                <div class="quote-block"><p><strong>50%</strong> report direct physical performance decline; <strong>20%</strong> experience psychosocial effects; <strong>20%</strong> have adapted to irregular eating; <strong>10%</strong> note negative efficiency impact.</p>
+                <div class="quote">“It makes me feel more tired and drained and I have to adjust my meals depending on how much I've intaked throughout the day.”</div>
+                <div class="quote">“My diet affects how active and focused I am during the day.”</div>
+                <button class="btn-toggle" data-target="more-impact"><i class="fas fa-comment-dots"></i> + More voices</button>
+                <div id="more-impact" class="hidden-content"><div class="quote">“It moderately affects my energy throughout the day and my mental well-being during social interactions.”</div><div class="quote">“I still function well kasi wala rin naman ako finofollow na strict na pattern.”</div><div class="quote">“Since I always make sure to eat rice it enables me to perform heavy tasks.”</div></div>
+                </div>
+            </div>
+        </div>
+        <!-- Chart 3 -->
+        <div class="chart-card">
+            <div class="chart-title">3. Coping Strategies</div>
+            <div class="flex-chart">
+                <div class="chart-box"><canvas id="copingChart" width="400" height="400"></canvas></div>
+                <div class="quote-block"><p><strong>50%</strong> use rest/sleep as recovery; <strong>30%</strong> rely on caffeine/sugar; others eat reactively or avoid triggers.</p>
+                <div class="quote">“I just end up eating or sleeping it off.”</div><div class="quote">“I drink sting or coffee.”</div>
+                <button class="btn-toggle" data-target="more-coping"><i class="fas fa-comment-dots"></i> + More coping quotes</button>
+                <div id="more-coping" class="hidden-content"><div class="quote">“When I feel low energy, I usually rest, drink water, or eat something light to recover.”</div><div class="quote">“I usually eat sweets to stimulate my body to regain energy.”</div><div class="quote">“I sleep it off as I prioritize my sleep more than my food.”</div></div>
+                </div>
+            </div>
+        </div>
+        <!-- Chart 4 -->
+        <div class="chart-card">
+            <div class="chart-title">4. Proposed Interventions</div>
+            <div class="flex-chart">
+                <div class="chart-box"><canvas id="interventionChart" width="400" height="400"></canvas></div>
+                <div class="quote-block"><p>Students suggested: <strong>Nutritional Literacy & Practice (40%)</strong>, <strong>Holistic Wellness & Self-Awareness (40%)</strong>, plus digital tracking and body positivity.</p>
+                <div class="quote">“Eat proper meals, especially breakfast.”</div><div class="quote">“Know your body and balance diet with exercise.”</div>
+                <button class="btn-toggle" data-target="more-intervention"><i class="fas fa-comment-dots"></i> + More suggestions</button>
+                <div id="more-intervention" class="hidden-content"><div class="quote">“Download a diet tracker where you can input what you eat for the day and it should be able to track your macros, calories etc.”</div><div class="quote">“Having a normal view on body and weight as a whole to prevent the development of an eating disorder.”</div><div class="quote">“It is important to not skip meals in order to cope with challenging tasks.”</div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recommendations -->
+    <section id="recommendations">
+        <h2><i class="fas fa-lightbulb"></i> Recommendations & Interventions</h2>
+        <div class="card-grid">
+            <div class="card"><h3><i class="fas fa-user-graduate"></i> For Students</h3><ul style="margin-left:1.2rem;"><li><strong>Prioritize breakfast</strong> – even a quick fruit, overnight oats.</li><li><strong>Use meal prep</strong> – prepare snacks to avoid skipping.</li><li><strong>Track intake</strong> – simple apps reveal patterns.</li><li><strong>Listen to your body</strong> – eat when hungry.</li></ul></div>
+            <div class="card"><h3><i class="fas fa-school"></i> For Schools</h3><ul><li>Offer affordable, healthy food options on campus.</li><li>Re-evaluate class schedules to allow meal breaks.</li><li>Incorporate nutrition literacy into orientation.</li><li>Promote a positive body image to reduce restrictive dieting.</li></ul></div>
+            <div class="card"><h3><i class="fas fa-home"></i> For Parents</h3><ul><li>Establish regular family meal times.</li><li>Encourage balanced eating without weight pressure.</li><li>Help with meal planning to reduce fast food reliance.</li><li>Model mindful eating behaviors.</li></ul></div>
+        </div>
+    </section>
+
+    <!-- About -->
+    <section id="about">
+        <h2><i class="fas fa-users"></i> About the Study</h2>
+        <div class="card-grid">
+            <div class="card"><h3><i class="fas fa-microscope"></i> Methodology</h3><p>Qualitative-descriptive study using a phenomenological approach. Semi-structured interviews with 10 senior high school STEM students (Grades 11 & 12) at the University of Saint Anthony. Thematic analysis identified core patterns.</p></div>
+            <div class="card"><h3><i class="fas fa-file-alt"></i> Full Research</h3><p>The complete research paper is available for download. It contains detailed tables, literature review, and full analysis.</p><p><a href="#" style="color:#ffb347; font-weight:600;">Download PDF (coming soon) <i class="fas fa-download"></i></a></p></div>
+        </div>
+    </section>
+
+    <!-- Glossary -->
+    <section id="glossary">
+        <h2><i class="fas fa-book-open"></i> Glossary</h2>
+        <div class="card-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px,1fr));">
+            <div class="card"><strong>Dietary Patterns:</strong> Combination of foods and drinks consumed regularly.</div>
+            <div class="card"><strong>Cognitive Functioning:</strong> Mental processes: focus, memory, decision-making.</div>
+            <div class="card"><strong>Meal Skipping:</strong> Omitting one or more main meals regularly.</div>
+            <div class="card"><strong>Restrictive Diet:</strong> Intentionally limiting food intake, often for weight control.</div>
+            <div class="card"><strong>Autonomous Motivation:</strong> Self-driven desire to eat healthily.</div>
+            <div class="card"><strong>Controlled Motivation:</strong> Eating influenced by external pressures.</div>
+        </div>
+    </section>
+</div>
+
+<footer class="footer">
+    <div class="container">
+        <p><i class="fas fa-leaf"></i> © 2025 Research Team | University of Saint Anthony</p>
+        <p>Based on the study <em>"Dietary Patterns and their Influence on the Daily Routine of Senior High School Students"</em></p>
+        <p><a href="#home" style="color:#ffb347;">Back to top <i class="fas fa-arrow-up"></i></a></p>
+    </div>
+</footer>
+<a href="#home" class="back-to-top" id="backToTop"><i class="fas fa-chevron-up"></i></a>
+
+<script>
+    // Toggle functionality + modern icons
+    document.querySelectorAll('.btn-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-target');
+            const content = document.getElementById(targetId);
+            if (content.style.display === 'block') {
+                content.style.display = 'none';
+                btn.innerHTML = btn.innerHTML.replace('Hide', '+ More').replace('<i class="fas fa-eye-slash"></i>', '<i class="fas fa-comment-dots"></i>');
+                if(!btn.innerHTML.includes('+ More')) btn.innerHTML = btn.innerHTML.replace('Hide', '+ More');
+            } else {
+                content.style.display = 'block';
+                btn.innerHTML = btn.innerHTML.replace('+ More', 'Hide').replace('<i class="fas fa-comment-dots"></i>', '<i class="fas fa-eye-slash"></i>');
+                if(!btn.innerHTML.includes('Hide')) btn.innerHTML = 'Hide ' + btn.innerHTML.substring(btn.innerHTML.indexOf('<i'));
+            }
+        });
+    });
+    // Mobile menu toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const navLinks = document.getElementById('navLinks');
+    menuToggle.addEventListener('click', () => {
+        navLinks.classList.toggle('active');
+        const icon = menuToggle.querySelector('i');
+        if(navLinks.classList.contains('active')) icon.classList.replace('fa-bars', 'fa-times');
+        else icon.classList.replace('fa-times', 'fa-bars');
+    });
+    document.querySelectorAll('.nav-links a').forEach(link => {
+        link.addEventListener('click', () => navLinks.classList.remove('active'));
+    });
+    // scroll progress
+    window.addEventListener('scroll', () => {
+        const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+        const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const scrolled = (winScroll / height) * 100;
+        document.getElementById('progressBar').style.width = scrolled + '%';
+        const navbar = document.getElementById('navbar');
+        if(window.scrollY > 50) navbar.classList.add('scrolled');
+        else navbar.classList.remove('scrolled');
+        const backBtn = document.getElementById('backToTop');
+        if(window.scrollY > 400) backBtn.classList.add('visible');
+        else backBtn.classList.remove('visible');
+    });
+    // Intersection Observer for section reveals
+    const sections = document.querySelectorAll('section');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if(entry.isIntersecting) entry.target.classList.add('visible');
+        });
+    }, { threshold: 0.1, rootMargin: "0px 0px -40px 0px" });
+    sections.forEach(section => observer.observe(section));
+    // Charts initialization
+    new Chart(document.getElementById('dietChart'), {
+        type: 'doughnut',
+        data: { labels: ['Meal Skipping (50%)', 'Restrictive Eating (30%)', 'Consistent & Balanced (20%)'], datasets: [{ data: [50,30,20], backgroundColor: ['#ffb347','#6b8c42','#2c5e2e'], borderWidth: 0, borderRadius: 8 }] },
+        options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'bottom', labels: { font: { size: 12 } } } } }
+    });
+    new Chart(document.getElementById('impactChart'), {
+        type: 'bar',
+        data: { labels: ['Physical Decline', 'Psychosocial Effect', 'Habitual Resilience', 'Negative Efficiency'], datasets: [{ label: '% of Students', data: [50,20,20,10], backgroundColor: '#6b8c42', borderRadius: 12, barPercentage: 0.65 }] },
+        options: { responsive: true, scales: { y: { beginAtZero: true, max: 60, grid: { color: '#e9e0cf' } } }, plugins: { legend: { display: false } } }
+    });
+    new Chart(document.getElementById('copingChart'), {
+        type: 'bar',
+        data: { labels: ['Rest & Recovery', 'Stimulant Boosts', 'Nutritional Comp.', 'Cognitive Adapt.'], datasets: [{ label: '%', data: [50,30,10,10], backgroundColor: '#ffb347', borderRadius: 12 }] },
+        options: { indexAxis: 'y', responsive: true, scales: { x: { beginAtZero: true, max: 60 } }, plugins: { legend: { display: false } } }
+    });
+    new Chart(document.getElementById('interventionChart'), {
+        type: 'pie',
+        data: { labels: ['Nutritional Literacy (40%)', 'Holistic Wellness (40%)', 'Digital Tracking (10%)', 'Body Positivity (10%)'], datasets: [{ data: [40,40,10,10], backgroundColor: ['#2c5e2e','#6b8c42','#ffb347','#e67e22'], borderWidth: 0 }] },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+    // manual fix initial hidden contents
+    document.querySelectorAll('.hidden-content').forEach(el => el.style.display = 'none');
+    // force visibility for home section and first chart
+    setTimeout(() => { document.querySelector('#home').classList.add('visible'); }, 100);
+</script>
+</body>
+</html>
